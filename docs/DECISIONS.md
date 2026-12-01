@@ -46,7 +46,7 @@ Dans l'**œuvre**, une liste JSON de contributeurs `{nom, role}` (auteur, traduc
 
 ### Que faire quand Open Library renvoie des données incomplètes ou différentes de celles du catalogue ?
 
-(Décision prévue pour le niveau 4.) Les données **saisies dans le catalogue priment** : un import ne remplit que les champs vides et ne remplace jamais une valeur existante. Si la notice est incomplète (pas de couverture ou d'éditeur), la fiche est créée avec ce qui est disponible et marquée à compléter plutôt que refusée. Dans un import par lot, chaque ISBN est traité séparément : une erreur ne bloque pas les autres et un compte rendu liste créés, ignorés et échecs.
+(Implémenté au niveau 4, `ImportCatalogueService`.) Les données **saisies dans le catalogue priment** : un import ne remplit que les champs vides et ne remplace jamais une valeur existante. Si la notice est incomplète (pas de couverture ou d'éditeur), la fiche est créée avec ce qui est disponible et créée avec un message « à compléter : … » plutôt que refusée (pas de colonne dédiée, faute de temps pour une migration). Un ISBN-10 est converti en ISBN-13 pour éviter les doublons ; une œuvre de même titre est réutilisée, ce qui peut fusionner à tort deux œuvres homonymes. Un import crée l'œuvre et l'édition, pas les exemplaires (à ajouter au back-office). Lot limité à 30 ISBN pour borner la durée de la requête. Dans un import par lot, chaque ISBN est traité séparément : une erreur ne bloque pas les autres et un compte rendu liste créés, ignorés et échecs.
 
 ## Hypothèses retenues
 

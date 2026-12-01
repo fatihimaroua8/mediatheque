@@ -16,6 +16,7 @@
         {% if is_granted('ROLE_ADHERENT') %}<a href="{{ path('app_espace') }}">Mon espace</a>{% endif %}
         {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
             <a href="{{ path('app_biblio') }}">Comptoir</a>
+            <a href="{{ path('app_biblio_import') }}">Import ISBN</a>
             <a href="{{ path('app_stats') }}">Statistiques</a>
             <a href="{{ path('admin') }}">Back-office</a>
         {% endif %}

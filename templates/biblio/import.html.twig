@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block title %}Import par ISBN{% endblock %}
+{% block body %}
+<h1>Import par ISBN (Open Library)</h1>
+<form class="card" method="post" action="{{ path('app_biblio_import') }}">
+    <p><label>Un ou plusieurs ISBN (10 ou 13 chiffres), séparés par un saut de ligne, une virgule ou un espace. Maximum {{ max }} par lot.<br>
+        <textarea name="isbns" rows="5" style="width:100%" placeholder="978-0-306-40615-7">{{ saisie }}</textarea></label></p>
+    <input type="hidden" name="_token" value="{{ csrf_token('import') }}">
+    <button type="submit">Importer</button>
+    <p class="muted">Les données déjà saisies au catalogue priment : un import ne remplit que les champs vides. Les exemplaires s'ajoutent ensuite dans le back-office.</p>
+</form>
+
+{% if resultats is not null %}
+    <h2>Compte rendu</h2>
+    <p>{{ resultats|filter(r => r.statut == 'cree')|length }} créée(s),
+        {{ resultats|filter(r => r.statut == 'complete')|length }} complétée(s),
+        {{ resultats|filter(r => r.statut == 'ignore')|length }} ignorée(s),
+        {{ resultats|filter(r => r.statut == 'echec')|length }} échec(s).</p>
+    <table>
+        <thead><tr><th>ISBN</th><th>Titre</th><th>Résultat</th></tr></thead>
+        <tbody>
+        {% for r in resultats %}
+            <tr><td>{{ r.isbn }}</td><td>{{ r.titre }}</td>
+                <td><span class="badge {{ r.statut == 'cree' or r.statut == 'complete' ? 'ok' : (r.statut == 'echec' ? 'err' : 'warn') }}">{{ r.statut }}</span> {{ r.message }}</td></tr>
+        {% else %}
+            <tr><td colspan="3" class="muted">Aucun ISBN saisi.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

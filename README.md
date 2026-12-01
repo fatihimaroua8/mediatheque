@@ -9,7 +9,7 @@ Application de gestion d'un réseau de deux médiathèques (catalogue, adhérent
 | 1. Modéliser | Fait : entités, migration, fixtures, back-office EasyAdmin (`/admin`) |
 | 2. Règles métier | Fait : `PretService` et tests automatisés |
 | 3. Produit | Fait : comptes et rôles, catalogue public avec recherche, espace adhérent, comptoir bibliothécaire, statistiques |
-| 4. API externe (Open Library) | À faire |
+| 4. API externe (Open Library) | Fait : import par ISBN à l'unité et par lot (`/biblio/import`), tests avec réponses simulées |
 | 5. Docker et INSTALL.md | Fait (à valider sur machine propre) : `docker compose up --build`, voir `INSTALL.md` |
 
 ## Lancer le projet (développement)
@@ -50,4 +50,5 @@ Mot de passe : `password`
 | `/mon-espace` | adhérent | prêts en cours, prolongation, réservations, pénalités, historique |
 | `/biblio` | bibliothécaire | prêt, retour, transferts, retards, expiration des réservations |
 | `/stats` | bibliothécaire | rotation, plus empruntés, jamais empruntés |
+| `/biblio/import` | bibliothécaire | création de fiches à partir d'ISBN (Open Library), unitaire ou par lot |
 | `/admin` | bibliothécaire (Sites et Formules : administrateur) | back-office du catalogue et des adhérents |
