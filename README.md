@@ -10,7 +10,7 @@ Application de gestion d'un réseau de deux médiathèques (catalogue, adhérent
 | 2. Règles métier | Fait : `PretService` et tests automatisés |
 | 3. Produit | Fait : comptes et rôles, catalogue public avec recherche, espace adhérent, comptoir bibliothécaire, statistiques |
 | 4. API externe (Open Library) | À faire |
-| 5. Docker et INSTALL.md | À faire |
+| 5. Docker et INSTALL.md | Fait (à valider sur machine propre) : `docker compose up --build`, voir `INSTALL.md` |
 
 ## Lancer le projet (développement)
 

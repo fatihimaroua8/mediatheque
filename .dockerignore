@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+vendor
+var
+node_modules
+.env.local
+.env.*.local
+public/assets
+assets/vendor
+.phpunit.cache

@@ -1,4 +1,4 @@
-﻿services:
+services:
   db:
     image: mysql:8.0
     container_name: mediatheque_db
@@ -11,11 +11,29 @@
       - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
+      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
       timeout: 5s
       retries: 20
+
+  app:
+    build: .
+    container_name: mediatheque_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: dev
+      APP_SECRET: change-me-demo-secret
+      DATABASE_URL: "mysql://app:app@db:3306/mediatheque?serverVersion=8.0&charset=utf8mb4"
+      DB_HOST: db
+      DB_NAME: mediatheque
+      DB_USER: app
+      DB_PASSWORD: app
+    ports:
+      - "8080:80"
 
 volumes:
   db_data:

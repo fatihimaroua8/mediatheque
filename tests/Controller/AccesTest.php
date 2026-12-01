@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /** Contrôle d'accès du niveau 3 : pages publiques, espace adhérent, comptoir, back-office. */
@@ -30,7 +31,7 @@ class AccesTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
-    /** @dataProvider pagesProtegees */
+    #[DataProvider('pagesProtegees')]
     public function testPagesProtegeesRedirigentVersLogin(string $url): void
     {
         $client = static::createClient();
