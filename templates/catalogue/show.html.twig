@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ edition.oeuvre.titre }}{% endblock %}
+{% block body %}
+<p><a href="{{ path('app_catalogue') }}">← Catalogue</a></p>
+<h1>{{ edition.oeuvre.titre }}</h1>
+<div class="card">
+    <p>
+        {% for c in edition.oeuvre.contributeurs %}<span class="badge">{{ c.role }}</span> {{ c.nom }}&nbsp; {% endfor %}
+    </p>
+    <p class="muted">{{ edition.type.value }}{% if edition.editeur %} · {{ edition.editeur }}{% endif %}{% if edition.anneePublication %} · {{ edition.anneePublication }}{% endif %}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</p>
+</div>
+
+<h2>Exemplaires</h2>
+<table>
+    <thead><tr><th>Code</th><th>Site</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for x in exemplaires %}
+        <tr><td>{{ x.codeBarre }}</td><td>{{ x.siteActuel.nom }}</td>
+            <td><span class="badge {{ x.statut.value == 'DISPONIBLE' ? 'ok' : 'warn' }}">{{ x.statut.value|replace({'_': ' '})|lower|capitalize }}</span></td></tr>
+    {% else %}
+        <tr><td colspan="3" class="muted">Aucun exemplaire.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Réserver</h2>
+{% if is_granted('ROLE_ADHERENT') %}
+    <form method="post" action="{{ path('app_reserver', {id: edition.id}) }}" class="card">
+        <label>Site de retrait
+            <select name="site">{% for s in sites %}<option value="{{ s.id }}">{{ s.nom }}</option>{% endfor %}</select>
+        </label>
+        <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ edition.id) }}">
+        <button type="submit">Réserver ce document</button>
+        <p class="muted">Si un exemplaire est disponible sur le site choisi, empruntez-le directement. S'il n'est que sur l'autre site, il vous y sera transféré.</p>
+    </form>
+{% else %}
+    <p class="muted"><a href="{{ path('app_login') }}">Connectez-vous</a> avec un compte adhérent pour réserver.</p>
+{% endif %}
+{% endblock %}

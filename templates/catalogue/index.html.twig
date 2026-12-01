@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue{% endblock %}
+{% block body %}
+<h1>Catalogue</h1>
+<form class="searchbar" method="get" action="{{ path('app_catalogue') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Titre, auteur, ISBN, éditeur…" aria-label="Recherche">
+    <select name="type" aria-label="Type de document">
+        <option value="">Tous les supports</option>
+        {% for t in types %}<option value="{{ t.value }}" {{ type is same as(t) ? 'selected' }}>{{ t.value }}</option>{% endfor %}
+    </select>
+    <button type="submit">Rechercher</button>
+</form>
+
+{% if editions is empty %}
+    <p class="muted">Aucun document ne correspond à votre recherche.</p>
+{% else %}
+<div class="grid">
+    {% for e in editions %}
+        {% set n = dispos[e.id] ?? 0 %}
+        <article class="card">
+            {% if e.couvertureUrl %}<img class="cover" src="{{ e.couvertureUrl }}" alt="" loading="lazy">{% endif %}
+            <a href="{{ path('app_edition', {id: e.id}) }}"><strong>{{ e.oeuvre.titre }}</strong></a>
+            <span class="muted">{% for c in e.oeuvre.contributeurs %}{{ c.nom }}{{ not loop.last ? ', ' }}{% endfor %}</span>
+            <span class="muted">{{ e.type.value }}{% if e.anneePublication %} · {{ e.anneePublication }}{% endif %}{% if e.editeur %} · {{ e.editeur }}{% endif %}</span>
+            <span><span class="badge {{ n > 0 ? 'ok' : 'warn' }}">{{ n > 0 ? n ~ ' disponible(s)' : 'Aucun exemplaire disponible' }}</span></span>
+        </article>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="pager">
+    {% if page > 1 %}<a href="{{ path('app_catalogue', {q: q, type: type ? type.value : '', page: page - 1}) }}">← Précédent</a>{% else %}<span></span>{% endif %}
+    {% if suivante %}<a href="{{ path('app_catalogue', {q: q, type: type ? type.value : '', page: page + 1}) }}">Suivant →</a>{% endif %}
+</div>
+{% endblock %}

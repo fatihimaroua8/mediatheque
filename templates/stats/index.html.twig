@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Statistiques{% endblock %}
+{% block body %}
+<h1>Statistiques</h1>
+<div class="stats">
+    <div class="card stat"><b>{{ indicateurs.exemplaires }}</b><span class="muted">exemplaires</span></div>
+    <div class="card stat"><b>{{ indicateurs.pretsEnCours }}</b><span class="muted">prêts en cours</span></div>
+    <div class="card stat"><b>{{ indicateurs.pretsEnRetard }}</b><span class="muted">prêts en retard</span></div>
+    <div class="card stat"><b>{{ indicateurs.reservationsActives }}</b><span class="muted">réservations actives</span></div>
+    <div class="card stat"><b>{{ indicateurs.penalitesDues }}</b><span class="muted">pénalités à régler</span></div>
+</div>
+
+<div class="cols">
+    <div>
+        <h2 style="margin-top:0">Taux de rotation (12 mois)</h2>
+        <table>
+            <thead><tr><th>Support</th><th>Prêts</th><th>Exemplaires</th><th>Rotation</th></tr></thead>
+            <tbody>{% for r in rotation %}<tr><td>{{ r.type }}</td><td>{{ r.prets }}</td><td>{{ r.exemplaires }}</td><td><strong>{{ r.taux|number_format(2, ',') }}</strong></td></tr>{% endfor %}</tbody>
+        </table>
+        <p class="muted">Rotation = prêts de la période ÷ nombre d'exemplaires.</p>
+    </div>
+    <div>
+        <h2 style="margin-top:0">Les plus empruntés</h2>
+        <table>
+            <thead><tr><th>#</th><th>Œuvre</th><th>Prêts</th></tr></thead>
+            <tbody>{% for t in top %}<tr><td>{{ loop.index }}</td><td>{{ t.titre }}</td><td>{{ t.nb }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Aucun prêt.</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+
+<h2>Jamais empruntés ({{ jamais|length }})</h2>
+<table>
+    <thead><tr><th>Œuvre</th><th>Support</th><th>Éditeur</th></tr></thead>
+    <tbody>{% for e in jamais %}<tr><td><a href="{{ path('app_edition', {id: e.id}) }}">{{ e.oeuvre.titre }}</a></td><td>{{ e.type.value }}</td><td>{{ e.editeur }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Tous les documents ont été empruntés au moins une fois.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

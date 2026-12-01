@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% block title %}Comptoir{% endblock %}
+{% block body %}
+<h1>Comptoir</h1>
+<div class="cols">
+    <form class="card" method="post" action="{{ path('app_biblio_emprunter') }}">
+        <h2 style="margin-top:0">Prêt</h2>
+        <p><label>N° d'adhérent<br><input type="number" name="adherent" min="1" required></label></p>
+        <p><label>Code-barres<br><input type="text" name="code" required></label></p>
+        <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+        <button type="submit">Enregistrer le prêt</button>
+    </form>
+    <form class="card" method="post" action="{{ path('app_biblio_retourner') }}">
+        <h2 style="margin-top:0">Retour</h2>
+        <p><label>Code-barres<br><input type="text" name="code" required></label></p>
+        <p><label>Site de retour<br><select name="site">{% for s in sites %}<option value="{{ s.id }}">{{ s.nom }}</option>{% endfor %}</select></label></p>
+        <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+        <button type="submit">Enregistrer le retour</button>
+    </form>
+</div>
+
+<h2>Transferts à réceptionner ({{ transferts|length }})</h2>
+<table>
+    <thead><tr><th>Document</th><th>Code</th><th>Destination</th><th>Pour</th><th></th></tr></thead>
+    <tbody>
+    {% for r in transferts %}
+        <tr><td>{{ r.edition.oeuvre.titre }}</td><td>{{ r.exemplaire.codeBarre }}</td><td>{{ r.siteRetrait.nom }}</td><td>{{ r.adherent }}</td>
+            <td><form class="inline" method="post" action="{{ path('app_biblio_receptionner', {id: r.exemplaire.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}"><button type="submit">Réceptionner</button></form></td></tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun transfert en cours.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Documents mis de côté ({{ aRetirer|length }})</h2>
+<table>
+    <thead><tr><th>Document</th><th>Pour</th><th>Site</th><th>Jusqu'au</th></tr></thead>
+    <tbody>
+    {% for r in aRetirer %}
+        <tr><td>{{ r.edition.oeuvre.titre }}</td><td>{{ r.adherent }}</td><td>{{ r.siteRetrait.nom }}</td><td>{{ r.dateLimiteRetrait ? r.dateLimiteRetrait|date('d/m/Y') }}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Rien à retirer.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<form method="post" action="{{ path('app_biblio_expirer') }}" style="margin-top:.8rem">
+    <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+    <button class="secondary" type="submit">Expirer les réservations dépassées</button>
+</form>
+
+<h2>Prêts en retard ({{ enRetard|length }})</h2>
+<table>
+    <thead><tr><th>Adhérent</th><th>Document</th><th>Code</th><th>Échéance</th><th></th></tr></thead>
+    <tbody>
+    {% for p in enRetard %}
+        <tr><td>{{ p.adherent }} (n°{{ p.adherent.id }})</td><td>{{ p.exemplaire.edition.oeuvre.titre }}</td><td>{{ p.exemplaire.codeBarre }}</td><td>{{ p.dateEcheance|date('d/m/Y') }}</td>
+            <td><form class="inline" method="post" action="{{ path('app_biblio_perdu', {id: p.id}) }}" onsubmit="return confirm('Déclarer cet exemplaire perdu ?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}"><button class="danger" type="submit">Perdu</button></form></td></tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun retard.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

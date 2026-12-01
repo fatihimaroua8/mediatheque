@@ -253,6 +253,27 @@ class PretServiceTest extends KernelTestCase
         $this->assertSame(StatutExemplaire::A_RETIRER, $exemplaire->getStatut());
     }
 
+    public function testAnnulerUneReservationMiseDeCotePasseLExemplaireAuSuivant(): void
+    {
+        [$exemplaire, $pret, $reservationB, $reservationC] = $this->scenarioFileDAttente();
+        $this->service->retourner($pret, $this->siteA, $this->now->modify('+5 days'));
+
+        $this->service->annulerReservation($reservationB, $this->now->modify('+6 days'));
+
+        $this->assertSame(StatutReservation::ANNULEE, $reservationB->getStatut());
+        $this->assertSame(StatutReservation::A_RETIRER, $reservationC->getStatut());
+        $this->assertSame($exemplaire, $reservationC->getExemplaire());
+    }
+
+    public function testAnnulerUneReservationDejaAnnuleeEstRefuse(): void
+    {
+        [, , $reservationB] = $this->scenarioFileDAttente();
+        $this->service->annulerReservation($reservationB, $this->now);
+
+        $this->expectException(RegleMetierException::class);
+        $this->service->annulerReservation($reservationB, $this->now);
+    }
+
     // ---------- Aides ----------
 
     /** Un seul exemplaire, prêté ; deux adhérents attendent (B puis C). */

@@ -6,9 +6,9 @@ Application de gestion d'un réseau de deux médiathèques (catalogue, adhérent
 
 | Niveau | État |
 |---|---|
-| 1. Modéliser | Fait : entités, migration, fixtures. Back-office : à faire |
-| 2. Règles métier | Fait : `PretService` et 17 tests automatisés |
-| 3. Produit | À faire |
+| 1. Modéliser | Fait : entités, migration, fixtures, back-office EasyAdmin (`/admin`) |
+| 2. Règles métier | Fait : `PretService` et tests automatisés |
+| 3. Produit | Fait : comptes et rôles, catalogue public avec recherche, espace adhérent, comptoir bibliothécaire, statistiques |
 | 4. API externe (Open Library) | À faire |
 | 5. Docker et INSTALL.md | À faire |
 
@@ -41,3 +41,13 @@ Mot de passe : `password`
 - `admin@mediatheque.test`
 - `biblio@mediatheque.test`
 - `adherent1@mediatheque.test`
+
+## Écrans principaux
+
+| URL | Accès | Contenu |
+|---|---|---|
+| `/catalogue` | public | recherche (titre, auteur, ISBN, éditeur), filtre par support |
+| `/mon-espace` | adhérent | prêts en cours, prolongation, réservations, pénalités, historique |
+| `/biblio` | bibliothécaire | prêt, retour, transferts, retards, expiration des réservations |
+| `/stats` | bibliothécaire | rotation, plus empruntés, jamais empruntés |
+| `/admin` | bibliothécaire (Sites et Formules : administrateur) | back-office du catalogue et des adhérents |

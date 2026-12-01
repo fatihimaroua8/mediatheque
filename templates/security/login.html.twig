@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block body %}
+<div class="card" style="max-width:420px;margin:2rem auto">
+    <h1>Connexion</h1>
+    {% if error %}<div class="flash flash-error">Identifiants invalides.</div>{% endif %}
+    <form method="post">
+        <p><label>Email<br><input type="email" name="_username" value="{{ last_username }}" required autofocus style="width:100%"></label></p>
+        <p><label>Mot de passe<br><input type="password" name="_password" required style="width:100%"></label></p>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit">Se connecter</button>
+    </form>
+    <p class="muted">Démo : adherent1@mediatheque.test, biblio@mediatheque.test ou admin@mediatheque.test (mot de passe : <code>password</code>).</p>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon espace{% endblock %}
+{% block body %}
+<h1>Bonjour {{ adherent.prenom }}</h1>
+<p class="muted">Formule {{ adherent.formule.nom }} : {{ adherent.formule.maxPrets }} prêts maximum, {{ adherent.formule.dureePretJours }} jours.
+    Abonnement jusqu'au {{ adherent.finAbonnement|date('d/m/Y') }}.
+    {% if adherent.bloqueJusquau and adherent.bloqueJusquau >= maintenant|date_modify('today') %}
+        <span class="badge err">Prêts bloqués jusqu'au {{ adherent.bloqueJusquau|date('d/m/Y') }}</span>
+    {% endif %}</p>
+
+<h2>Prêts en cours ({{ enCours|length }}/{{ adherent.formule.maxPrets }})</h2>
+<table>
+    <thead><tr><th>Document</th><th>Échéance</th><th>Prolongations</th><th></th></tr></thead>
+    <tbody>
+    {% for p in enCours %}
+        {% set retard = p.dateEcheance < maintenant %}
+        <tr>
+            <td><a href="{{ path('app_edition', {id: p.exemplaire.edition.id}) }}">{{ p.exemplaire.edition.oeuvre.titre }}</a></td>
+            <td>{{ p.dateEcheance|date('d/m/Y') }} {% if retard %}<span class="badge err">en retard</span>{% endif %}</td>
+            <td>{{ p.nbProlongations }}/{{ adherent.formule.maxProlongations }}</td>
+            <td>
+                <form class="inline" method="post" action="{{ path('app_prolonger', {id: p.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('prolonger' ~ p.id) }}">
+                    <button class="secondary" type="submit">Prolonger</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucun prêt en cours.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Mes réservations</h2>
+<table>
+    <thead><tr><th>Document</th><th>Retrait</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reservations %}
+        <tr>
+            <td>{{ r.edition.oeuvre.titre }}</td>
+            <td>{{ r.siteRetrait.nom }}</td>
+            <td>
+                {% if r.statut.value == 'A_RETIRER' %}
+                    <span class="badge ok">À retirer{% if r.dateLimiteRetrait %} avant le {{ r.dateLimiteRetrait|date('d/m/Y') }}{% endif %}</span>
+                {% else %}<span class="badge warn">En file d'attente</span>{% endif %}
+            </td>
+            <td>
+                <form class="inline" method="post" action="{{ path('app_annuler_reservation', {id: r.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.id) }}">
+                    <button class="secondary" type="submit">Annuler</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucune réservation.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Pénalités</h2>
+<table>
+    <thead><tr><th>Date</th><th>Motif</th><th>Montant</th><th>État</th></tr></thead>
+    <tbody>
+    {% for pe in penalites %}
+        <tr><td>{{ pe.creeLe|date('d/m/Y') }}</td><td>{{ pe.motif|lower|capitalize }}</td><td>{{ pe.montant }}</td>
+            <td><span class="badge {{ pe.reglee ? 'ok' : 'err' }}">{{ pe.reglee ? 'Réglée' : 'À régler' }}</span></td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucune pénalité.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Historique</h2>
+<table>
+    <thead><tr><th>Document</th><th>Emprunté le</th><th>Rendu le</th></tr></thead>
+    <tbody>
+    {% for p in historique %}
+        <tr><td>{{ p.exemplaire.edition.oeuvre.titre }}</td><td>{{ p.dateDebut|date('d/m/Y') }}</td><td>{{ p.dateRetour|date('d/m/Y') }}</td></tr>
+    {% else %}
+        <tr><td colspan="3" class="muted">Pas encore d'historique.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

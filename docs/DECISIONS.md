@@ -17,6 +17,15 @@ Chaque entrée est datée. Les hypothèses sont prises pour avancer vite : elles
 - **Perte et dégradation** : pénalité forfaitaire (livre 25, BD 20, DVD 30 pour une perte ; 10 pour une dégradation). L'exemplaire passe à PERDU ou ABIME et sort de la circulation.
 - **Concurrence entre la file et le prêt direct** : un exemplaire mis de côté (A_RETIRER) ne peut être emprunté que par le réservant concerné.
 
+## 2026-12-02 : niveau 3 (produit)
+
+- **Rôles** : `ROLE_ADHERENT` et `ROLE_BIBLIOTHECAIRE` sont indépendants ; `ROLE_ADMIN` inclut le bibliothécaire. Le catalogue est public, `/mon-espace` exige un adhérent, `/biblio`, `/stats` et `/admin` exigent un bibliothécaire. Sites et formules sont réservés à l'administrateur.
+- **Prêts et réservations en lecture seule dans le back-office** : toute modification passe par `PretService` (comptoir ou espace adhérent), afin qu'aucune règle métier ne puisse être contournée par un formulaire d'administration.
+- **Annulation d'une réservation** : une réservation `A_RETIRER` annulée libère l'exemplaire, qui est proposé au suivant de la file ou redevient disponible. Cette règle est dans `PretService::annulerReservation` et testée.
+- **Taux de rotation** : prêts des 12 derniers mois divisés par le nombre d'exemplaires, par type de document. « Jamais empruntés » = éditions ayant des exemplaires mais aucun prêt, tous temps confondus.
+- **Recherche du catalogue** : `LIKE` sur titre, ISBN, éditeur et contributeurs. Limite : les contributeurs sont stockés en JSON, où les accents sont échappés ; une recherche sur un auteur accentué peut échouer. Avec plus de temps : entité `Contributeur` normalisée ou index plein texte.
+- **Limite connue** : le back-office ne crée pas de compte de connexion (mot de passe) ; les comptes viennent des fixtures.
+
 ## Réponses aux questions à trancher
 
 ### Deux éditions d'un même roman sont-elles la même œuvre ?

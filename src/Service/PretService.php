@@ -233,6 +233,33 @@ class PretService
     }
 
     /** Libère les réservations non retirées à temps et sert la personne suivante. */
+    /**
+     * Annule une réservation active. Si un exemplaire était déjà mis de côté pour elle,
+     * il est proposé au suivant de la file ou redevient disponible.
+     */
+    public function annulerReservation(Reservation $reservation, ?\DateTimeImmutable $now = null): Reservation
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return $this->transactionnel(function () use ($reservation, $now): Reservation {
+            $statut = $reservation->getStatut();
+            if (!in_array($statut, [StatutReservation::EN_ATTENTE, StatutReservation::A_RETIRER], true)) {
+                throw new RegleMetierException('Cette réservation n\'est plus active.');
+            }
+            $reservation->setStatut(StatutReservation::ANNULEE);
+
+            $exemplaire = $reservation->getExemplaire();
+            if ($statut === StatutReservation::A_RETIRER && $exemplaire !== null) {
+                $this->em->refresh($exemplaire, LockMode::PESSIMISTIC_WRITE);
+                if (in_array($exemplaire->getStatut(), [StatutExemplaire::A_RETIRER, StatutExemplaire::EN_TRANSIT], true)) {
+                    $this->remettreEnCirculation($exemplaire, $now);
+                }
+            }
+
+            return $reservation;
+        });
+    }
+
     public function expirerReservations(?\DateTimeImmutable $now = null): int
     {
         $now ??= new \DateTimeImmutable();
