@@ -30,7 +30,7 @@ class Exemplaire
     private StatutExemplaire $statut = StatutExemplaire::DISPONIBLE;
 
     #[ORM\Version]
-    #[ORM\Column]
+    #[ORM\Column(type: 'integer')]
     private int $version = 1;
 
     public function getId(): ?int { return $this->id; }
